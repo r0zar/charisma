@@ -152,8 +152,8 @@ export async function POST(request: NextRequest) {
 
         const poolCodeBody = generateLiquidityPoolContract(liquidityPoolOptions);
 
+        // No clarityVersion: since Stacks 4.1 mainnet refuses deploys pinned to a Clarity version (new contracts get Clarity 7)
         const txOptions = {
-            clarityVersion: 4,
             contractName: lpContractName,
             codeBody: poolCodeBody,
             fee: 10000,

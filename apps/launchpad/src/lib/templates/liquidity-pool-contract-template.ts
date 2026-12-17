@@ -168,7 +168,7 @@ export function generateLiquidityPoolContract({
         (operation (get-byte (default-to 0x00 opcode) u0)))
         (if (is-eq operation OP_SWAP_A_TO_B) (ok (get-swap-quote amount (some 0x00)))
         (if (is-eq operation OP_SWAP_B_TO_A) (ok (get-swap-quote amount (some 0x01)))
-        (if (is-eq operation OP_ADD_LIQUIDITY) (ok (get-liquidity-quote amount))
+        (if (is-eq operation OP_ADD_LIQUIDITY) (ok (get-deposit-quote amount))
         (if (is-eq operation OP_REMOVE_LIQUIDITY) (ok (get-liquidity-quote amount))
         (if (is-eq operation OP_LOOKUP_RESERVES) (ok (get-reserves-quote))
         ERR_INVALID_OPERATION)))))))
@@ -200,7 +200,7 @@ export function generateLiquidityPoolContract({
 (define-public (add-liquidity (amount uint))
     (let (
         (sender tx-sender)
-        (delta (get-liquidity-quote amount)))
+        (delta (get-deposit-quote amount)))
         ${generateTransferIn(isTokenAStx, tokenA, '(get dx delta)', 'sender', 'CONTRACT')}
         ${generateTransferIn(isTokenBStx, tokenB, '(get dy delta)', 'sender', 'CONTRACT')}
         (try! (ft-mint? ${lpTokenIdentifier} (get dk delta) sender))
@@ -254,6 +254,18 @@ export function generateLiquidityPoolContract({
         {
           dx: (if (> k u0) (/ (* amount (get a reserves)) k) amount),
           dy: (if (> k u0) (/ (* amount (get b reserves)) k) amount),
+          dk: amount
+        }))
+
+;; Deposits round up (payouts above round down), so the leftover always stays with the pool's LPs.
+;; Rounding a deposit down would let many tiny adds followed by one big remove drain the pool.
+(define-read-only (get-deposit-quote (amount uint))
+    (let (
+        (k (ft-get-supply ${lpTokenIdentifier}))
+        (reserves (get-reserves)))
+        {
+          dx: (if (> k u0) (/ (+ (* amount (get a reserves)) (- k u1)) k) amount),
+          dy: (if (> k u0) (/ (+ (* amount (get b reserves)) (- k u1)) k) amount),
           dk: amount
         }))
 

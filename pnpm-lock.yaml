@@ -2378,12 +2378,12 @@ importers:
 
   packages/clarity:
     dependencies:
-      '@hirosystems/clarinet-sdk':
-        specifier: ^3.2.0
-        version: 3.3.0
       '@stacks/blockchain-api-client':
         specifier: ^8.11.5
         version: 8.11.5(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      '@stacks/clarinet-sdk':
+        specifier: ^3.26.0
+        version: 3.26.0
       '@stacks/connect':
         specifier: ^8.1.9
         version: 8.1.9
@@ -2415,8 +2415,8 @@ importers:
         specifier: ^3.0.0
         version: 3.2.4(@types/debug@4.1.12)(@types/node@24.0.15)(@vitest/ui@3.2.4)(happy-dom@18.0.1)(jiti@2.4.2)(jsdom@26.1.0(bufferutil@4.1.0)(canvas@3.1.2))(less@4.9.1)(lightningcss@1.30.1)(sass@1.105.1)(terser@5.43.1)(tsx@4.23.15)(yaml@2.8.0)
       vitest-environment-clarinet:
-        specifier: ^2.3.0
-        version: 2.3.0(@hirosystems/clarinet-sdk@3.3.0)(vitest@3.2.4)
+        specifier: ^3.1.0
+        version: 3.1.0(@stacks/clarinet-sdk@3.26.0)(vitest@3.2.4)
 
   packages/config-eslint:
     devDependencies:
@@ -4834,15 +4834,6 @@ packages:
 
   '@hapi/topo@5.1.0':
     resolution: {integrity: sha512-foQZKJig7Ob0BMAYBfcJk8d77QtOe7Wo4ox7ff1lQYoNNAb6jwcY1ncdoy2e9wQZzvNy7ODZCYJkK8kzmcAnAg==}
-
-  '@hirosystems/clarinet-sdk-wasm@3.3.0':
-    resolution: {integrity: sha512-EiP2XPsXM5TWOvK3wrvPkmXCssNDx5ZaWU/w3l+6+HQ5r+PmArp90gSS3EdGqYz7YblghMzKD3CGq1VhWypPfw==}
-    deprecated: The Clarinet SDK has been moved to @stacks/clarinet-sdk-wasm
-
-  '@hirosystems/clarinet-sdk@3.3.0':
-    resolution: {integrity: sha512-vETqR/UEf14q0JCfYbEuP1Cy4g1DOGMH6aWNu8Vd+FZ5V2DFGostTerzhUxsnxyMqIsTtRWSlwYdSsP4FoCCSQ==}
-    engines: {node: '>=18.0.0'}
-    deprecated: The Clarinet SDK has been moved to @stacks/clarinet-sdk
 
   '@hookform/resolvers@3.10.0':
     resolution: {integrity: sha512-79Dv+3mDF7i+2ajj7SkypSKHhl1cbln1OGavqrsF7p6mbUv11xpqpacPsGDCTRvCSjEEIez2ef1NveSVL3b0Ag==}
@@ -7658,6 +7649,13 @@ packages:
   '@stacks/blockchain-api-client@8.11.5':
     resolution: {integrity: sha512-9dv/Q7gEkgKmu886VXsGziFuuEAINwC5sogCYkeu1anQk8fEb6jcJ6Kh7O+ieGcGajtGJ4qpo0LehHYm1bx18w==}
 
+  '@stacks/clarinet-sdk-wasm@3.26.0':
+    resolution: {integrity: sha512-y+Lqov2cbMsUrDdSYzVXlqHw4F8IsVgDzMKL+dR6uEThbFEXOzJ98oXNDmBxIeuAIcW/DOW2pSxMJoeiSV1fvg==}
+
+  '@stacks/clarinet-sdk@3.26.0':
+    resolution: {integrity: sha512-LaDuBhX7WfSkdQMTYry8Wx12LoB4BgahgzZUwMRTEjrKp3wiZoLvJTqcUvOKh7viaULwCiGfZzxh7fb8r69Vmw==}
+    engines: {node: '>=20'}
+
   '@stacks/common@6.16.0':
     resolution: {integrity: sha512-PnzvhrdGRMVZvxTulitlYafSK4l02gPCBBoI9QEoTqgSnv62oaOXhYAUUkTMFKxdHW1seVEwZsrahuXiZPIAwg==}
 
@@ -10037,10 +10035,6 @@ packages:
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
     engines: {node: '>=12'}
-
-  cliui@9.0.1:
-    resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
-    engines: {node: '>=20'}
 
   clone-deep@4.0.1:
     resolution: {integrity: sha512-neHB9xuzh/wk0dIHweyAXv2aPGZIVk3pLMe+/RNzINf17fe0OG96QroktYAUm7SM1PBnzTabaLboqqxDyMU+SQ==}
@@ -13020,9 +13014,6 @@ packages:
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
     engines: {node: '>=6'}
-
-  kolorist@1.8.0:
-    resolution: {integrity: sha512-Y+60/zizpJ3HRH8DCss+q95yr6145JXZo46OTpFvDZWLfRCE4qChOyk1b26nMaNpfHHgxagk9dXT5OP0Tfe+dQ==}
 
   konva@9.3.22:
     resolution: {integrity: sha512-yQI5d1bmELlD/fowuyfOp9ff+oamg26WOCkyqUyc+nczD/lhRa3EvD2MZOoc4c1293TAubW9n34fSQLgSeEgSw==}
@@ -17483,12 +17474,12 @@ packages:
       yaml:
         optional: true
 
-  vitest-environment-clarinet@2.3.0:
-    resolution: {integrity: sha512-SZLrQZ9CFzTIes54a2Sw1ijOa718yyFIEAd38IbpfHZL2gY8nwM/IqKsjCrVCcrD9+/hO83V0fTJoFqZR1262Q==}
-    deprecated: Please ugprade to vitest-environment-clarinet >= v3 and use @stacks/clarinet-sdk
+  vitest-environment-clarinet@3.1.0:
+    resolution: {integrity: sha512-pnpvKGV6H/CCbx7NHBoTgCzq44gi6upngTb9QVzaqQg88qjIrfjZDvzjmfe9erUIkZWsSBUenebSmijD+GtIXg==}
+    engines: {node: '>=20'}
     peerDependencies:
-      '@hirosystems/clarinet-sdk': '>=2.14.0'
-      vitest: ^1.0.0 || ^2.0.0 || ^3.0.0
+      '@stacks/clarinet-sdk': '>=3.8.1'
+      vitest: ^1.0.0 || ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0
 
   vitest@2.1.9:
     resolution: {integrity: sha512-MSmPM9REYqDGBI8439mA4mWhV5sKmDlBKWIYbA3lRb2PTHACE0mgKwA8yQ2xq9vxDTuk4iPrECBAEW2aoFXY0Q==}
@@ -17742,10 +17733,6 @@ packages:
     resolution: {integrity: sha512-si7QWI6zUMq56bESFvagtmzMdGOtoxfR+Sez11Mobfc7tm+VkUckk9bW2UeffTGVUbOksxmSw0AA2gs8g71NCQ==}
     engines: {node: '>=12'}
 
-  wrap-ansi@9.0.0:
-    resolution: {integrity: sha512-G8ura3S+3Z2G+mkgNRq8dqaFZAuxfsxpBB8OCTGRTCtp+l/v9nbFNmCUP1BZMts3G1142MsZfn6eeUKrr4PD1Q==}
-    engines: {node: '>=18'}
-
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
@@ -17898,10 +17885,6 @@ packages:
     resolution: {integrity: sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==}
     engines: {node: '>=12'}
 
-  yargs-parser@22.0.0:
-    resolution: {integrity: sha512-rwu/ClNdSMpkSrUb+d6BRsSkLUq1fmfsY6TOpYzTwvwkg1/NRG85KBy3kq++A8LKQwX6lsu+aWad+2khvuXrqw==}
-    engines: {node: ^20.19.0 || ^22.12.0 || >=23}
-
   yargs@13.3.2:
     resolution: {integrity: sha512-AX3Zw5iPruN5ie6xGRIDgqkT+ZhnRlZMLMHAs8tg7nRruy2Nb+i5o9bwghAogtM08q1dpr2LVoS8KSTMYpWXUw==}
 
@@ -17912,10 +17895,6 @@ packages:
   yargs@17.7.2:
     resolution: {integrity: sha512-7dSzzRQ++CKnNI/krKnYRV7JKKPUXMEh61soaHKg9mrWEhzFWhFnxPxGl+69cD1Ou63C13NUPCnmIcrvqCuM6w==}
     engines: {node: '>=12'}
-
-  yargs@18.0.0:
-    resolution: {integrity: sha512-4UEqdc2RYGHZc7Doyqkrqiln3p9X2DZVxaGbwhn2pi7MrRagKaOcIKe8L3OxYcbhXLgLFUS3zAYuQjKBQgmuNg==}
-    engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
   yn@3.1.1:
     resolution: {integrity: sha512-Ux4ygGWsu2c7isFWe8Yu1YluJmqVhxqK2cLXNQA5AcC3QfbGNpM7fu0Y8b/z16pXLnFxZYvWhd3fhBY9DLmC6Q==}
@@ -20622,18 +20601,6 @@ snapshots:
   '@hapi/topo@5.1.0':
     dependencies:
       '@hapi/hoek': 9.3.0
-
-  '@hirosystems/clarinet-sdk-wasm@3.3.0': {}
-
-  '@hirosystems/clarinet-sdk@3.3.0':
-    dependencies:
-      '@hirosystems/clarinet-sdk-wasm': 3.3.0
-      '@stacks/transactions': 7.6.0
-      kolorist: 1.8.0
-      prompts: 2.4.2
-      yargs: 18.0.0
-    transitivePeerDependencies:
-      - encoding
 
   '@hookform/resolvers@3.10.0(react-hook-form@7.60.0(react@19.1.0))':
     dependencies:
@@ -24985,6 +24952,15 @@ snapshots:
       - supports-color
       - utf-8-validate
 
+  '@stacks/clarinet-sdk-wasm@3.26.0': {}
+
+  '@stacks/clarinet-sdk@3.26.0':
+    dependencies:
+      '@stacks/clarinet-sdk-wasm': 3.26.0
+      '@stacks/transactions': 7.6.0
+    transitivePeerDependencies:
+      - encoding
+
   '@stacks/common@6.16.0':
     dependencies:
       '@types/bn.js': 5.2.0
@@ -28602,12 +28578,6 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
       wrap-ansi: 7.0.0
-
-  cliui@9.0.1:
-    dependencies:
-      string-width: 7.2.0
-      strip-ansi: 7.1.0
-      wrap-ansi: 9.0.0
 
   clone-deep@4.0.1:
     dependencies:
@@ -32351,8 +32321,6 @@ snapshots:
   kind-of@6.0.3: {}
 
   kleur@3.0.3: {}
-
-  kolorist@1.8.0: {}
 
   konva@9.3.22: {}
 
@@ -38059,9 +38027,9 @@ snapshots:
       tsx: 4.23.15
       yaml: 2.8.0
 
-  vitest-environment-clarinet@2.3.0(@hirosystems/clarinet-sdk@3.3.0)(vitest@3.2.4):
+  vitest-environment-clarinet@3.1.0(@stacks/clarinet-sdk@3.26.0)(vitest@3.2.4):
     dependencies:
-      '@hirosystems/clarinet-sdk': 3.3.0
+      '@stacks/clarinet-sdk': 3.26.0
       vitest: 3.2.4(@types/debug@4.1.12)(@types/node@24.0.15)(@vitest/ui@3.2.4)(happy-dom@18.0.1)(jiti@2.4.2)(jsdom@26.1.0(bufferutil@4.1.0)(canvas@3.1.2))(less@4.9.1)(lightningcss@1.30.1)(sass@1.105.1)(terser@5.43.1)(tsx@4.23.15)(yaml@2.8.0)
 
   vitest@2.1.9(@types/node@24.0.15)(@vitest/ui@2.1.9)(happy-dom@18.0.1)(jsdom@26.1.0(bufferutil@4.1.0)(canvas@3.1.2)(utf-8-validate@6.0.6))(less@4.9.1)(lightningcss@1.30.1)(sass@1.105.1)(terser@5.43.1):
@@ -38497,12 +38465,6 @@ snapshots:
       string-width: 5.1.2
       strip-ansi: 7.1.0
 
-  wrap-ansi@9.0.0:
-    dependencies:
-      ansi-styles: 6.2.1
-      string-width: 7.2.0
-      strip-ansi: 7.1.0
-
   wrappy@1.0.2: {}
 
   write-file-atomic@3.0.3:
@@ -38598,8 +38560,6 @@ snapshots:
 
   yargs-parser@21.1.1: {}
 
-  yargs-parser@22.0.0: {}
-
   yargs@13.3.2:
     dependencies:
       cliui: 5.0.0
@@ -38636,15 +38596,6 @@ snapshots:
       string-width: 4.2.3
       y18n: 5.0.8
       yargs-parser: 21.1.1
-
-  yargs@18.0.0:
-    dependencies:
-      cliui: 9.0.1
-      escalade: 3.2.0
-      get-caller-file: 2.0.5
-      string-width: 7.2.0
-      y18n: 5.0.8
-      yargs-parser: 22.0.0
 
   yn@3.1.1: {}
 
