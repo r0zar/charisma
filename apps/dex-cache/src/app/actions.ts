@@ -15,8 +15,9 @@ import {
     isVaultBlacklisted
 } from "@/lib/pool-service";
 
-import { OP_ADD_LIQUIDITY, OP_REMOVE_LIQUIDITY, OP_SWAP_A_TO_B, OP_SWAP_B_TO_A } from '@/lib/utils';
-import { getStxTotalSupply } from '@repo/polyglot';
+import { OP_ADD_LIQUIDITY, OP_REMOVE_LIQUIDITY, OP_LOOKUP_RESERVES, OP_SWAP_A_TO_B, OP_SWAP_B_TO_A } from '@/lib/utils';
+import { getStxTotalSupply, getTransactionDetails } from '@repo/polyglot';
+import { hexToCV, ClarityType, UIntCV } from '@stacks/transactions';
 
 /**
  * Server Action to add a vault to the blacklist.
@@ -402,4 +403,38 @@ export async function getTokenMetadata(contractId: string): Promise<{ success: b
             error: error instanceof Error ? error.message : "Failed to fetch token metadata"
         };
     }
+}
+
+// Moving liquidity from a pool to its v2 (see components/pool/migrate-liquidity-card.tsx)
+
+/** The LP a wallet still holds in the old pool, and what withdrawing all of it pays out now. */
+export async function getMigrationWithdrawal(oldPool: string, user: string): Promise<{ lp: number; dx: number; dy: number }> {
+    const lp = await getFungibleTokenBalance(oldPool, user);
+    if (lp === 0) return { lp, dx: 0, dy: 0 };
+    const quote = await getLiquidityOperationQuote(oldPool, lp, OP_REMOVE_LIQUIDITY);
+    if (!quote) throw new Error(`Could not quote withdrawing ${lp} LP from ${oldPool}`);
+    return { lp, dx: quote.dx, dy: quote.dy };
+}
+
+/**
+ * Once the withdrawal from the old pool has confirmed: what it paid out, and the largest deposit into the
+ * new pool those tokens cover (deposits round up, so the LP amount rounds down). Null while it is pending.
+ */
+export async function getMigrationDeposit(newPool: string, withdrawTxId: string): Promise<{ withdrawn: { dx: number; dy: number }; deposit: { dk: number; dx: number; dy: number } } | null> {
+    const tx = await getTransactionDetails(withdrawTxId);
+    if (!tx || tx.tx_status === 'pending') return null;
+    if (tx.tx_status !== 'success') throw new Error(`The withdrawal ${withdrawTxId} failed (${tx.tx_status})`);
+    const result = hexToCV(tx.tx_result.hex);
+    if (result.type !== ClarityType.ResponseOk || result.value.type !== ClarityType.Tuple) throw new Error(`Unexpected withdrawal result ${tx.tx_result.repr}`);
+    const out = result.value.value as Record<'dx' | 'dy', UIntCV>;
+    const dx = BigInt(out.dx.value), dy = BigInt(out.dy.value);
+
+    const reserves = await getLiquidityOperationQuote(newPool, 0, OP_LOOKUP_RESERVES);
+    if (!reserves) throw new Error(`Could not read the reserves of ${newPool}`);
+    const [a, b, k] = [BigInt(reserves.dx), BigInt(reserves.dy), BigInt(reserves.dk)];
+    const byA = dx * k / a, byB = dy * k / b;
+    const dk = byA < byB ? byA : byB;
+    const deposit = dk > 0n ? await getLiquidityOperationQuote(newPool, Number(dk), OP_ADD_LIQUIDITY) : { dk: 0, dx: 0, dy: 0 };
+    if (!deposit) throw new Error(`Could not quote a deposit of ${dk} LP into ${newPool}`);
+    return { withdrawn: { dx: Number(dx), dy: Number(dy) }, deposit };
 }

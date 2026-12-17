@@ -26,6 +26,7 @@ import { TokenCacheData } from '@repo/tokens';
 // Import the modals
 import { AddLiquidityModal } from '@/components/pool/add-liquidity-modal';
 import { RemoveLiquidityModal } from '@/components/pool/remove-liquidity-modal';
+import { MigrateLiquidityCard } from '@/components/pool/migrate-liquidity-card';
 import { MetadataEditForm } from '@/components/pool/metadata-edit-form';
 import TokenInfoCard from '@/components/pool/token-info-card';
 import APYSimulator from '@/components/pool/apy-simulator';
@@ -48,6 +49,7 @@ export interface ClientDisplayVault {
     tokenB: TokenCacheData; // Use TokenCacheData, which has optional decimals
     reservesA: number;
     reservesB: number;
+    additionalData?: { migratedFrom?: string };
 }
 
 interface VaultDetailClientProps {
@@ -60,6 +62,7 @@ interface VaultDetailClientProps {
         lpHolders?: number;
     };
     contractInfo?: any;
+    newVersion?: ClientDisplayVault; // the v2 this pool's liquidity moves to
 }
 
 const StatCard = ({ title, value, icon, trend, footnote }: {
@@ -109,7 +112,7 @@ const ComingSoonMask = ({ children }: { children: React.ReactNode }) => (
     </div>
 );
 
-export default function VaultDetailClient({ vault, prices, analytics, contractInfo }: VaultDetailClientProps) {
+export default function VaultDetailClient({ vault, prices, analytics, contractInfo, newVersion }: VaultDetailClientProps) {
     const { walletState } = useApp();
     const [currentVaultData, setCurrentVaultData] = React.useState<ClientDisplayVault>(vault); // Use renamed interface
     const [currentAPY, setCurrentAPY] = React.useState<number>(0);
@@ -250,6 +253,13 @@ export default function VaultDetailClient({ vault, prices, analytics, contractIn
                             </Badge>
                         </div>
                     </div>
+
+                    {vault.additionalData?.migratedFrom && (
+                        <div className="mb-6"><MigrateLiquidityCard from={vault.additionalData.migratedFrom} to={vault} onNewPool /></div>
+                    )}
+                    {newVersion && (
+                        <div className="mb-6"><MigrateLiquidityCard from={vault.contractId} to={newVersion} onNewPool={false} /></div>
+                    )}
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                         {/* Left Panel - Summary & Key Metrics */}
