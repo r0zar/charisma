@@ -180,11 +180,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             console.log("Deploying contract with post conditions:", options?.postConditions);
 
 
-            // Call the stx_deployContract method
+            // No clarityVersion: since Stacks 4.1 mainnet refuses deploys pinned to a Clarity version (new contracts get Clarity 7)
             const response = await request('stx_deployContract', {
                 name: contractName,
                 clarityCode: contractCode,
-                clarityVersion: 4,
                 postConditionMode: 'allow',
                 postConditions: options?.postConditions || [],
             });
