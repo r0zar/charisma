@@ -2,6 +2,8 @@
 
 import { getTokenMetadataCached, TokenCacheData } from "@repo/tokens";
 import { kv } from '@vercel/kv';
+import type { SignedMessageWithTimestamp } from 'blaze-sdk';
+import { checkAdminSignature } from '@/lib/admin-auth';
 
 /**
  * Server Action to fetch metadata for a pair of tokens directly.
@@ -100,8 +102,11 @@ export interface SublinkDexEntry {
  */
 export async function saveMetadataToDexCache(
     contractId: string,
-    vault: Vault
+    vault: Vault,
+    auth: SignedMessageWithTimestamp
 ): Promise<{ success: boolean; message?: string; error?: string }> {
+    const admin = await checkAdminSignature(auth);
+    if (!admin.ok) return { success: false, error: admin.error };
     if (!contractId) {
         console.error("[saveMetadataToDexCache] Contract ID is required.");
         return { success: false, error: "Contract ID is required." };
@@ -134,8 +139,11 @@ export async function saveMetadataToDexCache(
  */
 export async function saveSublinkDataToDexCache(
     sublinkContractId: string,
-    sublinkData: SublinkDexEntry
+    sublinkData: SublinkDexEntry,
+    auth: SignedMessageWithTimestamp
 ): Promise<{ success: boolean; message?: string; error?: string }> {
+    const admin = await checkAdminSignature(auth);
+    if (!admin.ok) return { success: false, error: admin.error };
     if (!sublinkContractId) {
         console.error("[saveSublinkDataToDexCache] Sublink Contract ID is required.");
         return { success: false, error: "Sublink Contract ID is required." };
@@ -240,7 +248,8 @@ export async function enhanceSublinkWithTokenMetadata(
 export async function updateExistingSublinkMetadata(
     sublinkContractId: string,
     tokenAContract: string,
-    tokenBContract: string
+    tokenBContract: string,
+    auth: SignedMessageWithTimestamp
 ): Promise<{ success: boolean; message?: string; error?: string }> {
     try {
         // First, enhance the metadata
@@ -257,7 +266,8 @@ export async function updateExistingSublinkMetadata(
         // Then save the enhanced data to the dex cache
         const saveResult = await saveSublinkDataToDexCache(
             sublinkContractId,
-            enhanceResult.enhancedData
+            enhanceResult.enhancedData,
+            auth
         );
 
         if (saveResult.success) {

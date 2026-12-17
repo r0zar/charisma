@@ -3,6 +3,8 @@
 import { getTokenMetadataCached, TokenCacheData } from '@repo/tokens';
 // Or revalidatePath if more appropriate
 import { kv } from "@vercel/kv"; // Import Vercel KV
+import type { SignedMessageWithTimestamp } from 'blaze-sdk';
+import { checkAdminSignature } from '@/lib/admin-auth';
 
 // --- Placeholder for actual metadata persistence --- 
 // In a real application, this would interact with your database or API 
@@ -34,8 +36,11 @@ export interface CreateSubnetMetadataParams {
 }
 
 export async function createSubnetMetadataAction(
-    params: CreateSubnetMetadataParams
+    params: CreateSubnetMetadataParams,
+    auth: SignedMessageWithTimestamp
 ): Promise<{ success: boolean; error?: string; message?: string, createdMetadata?: TokenCacheData }> {
+    const admin = await checkAdminSignature(auth);
+    if (!admin.ok) return { success: false, error: admin.error };
     const { deployedSubnetContractId, baseTokenContractId } = params;
 
     if (!deployedSubnetContractId || !baseTokenContractId) {

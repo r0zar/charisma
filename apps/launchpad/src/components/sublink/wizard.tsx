@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/card";
 import { truncateAddress } from "@/lib/utils/token-utils";
 import { fetchSingleTokenMetadataDirectly, saveSublinkDataToDexCache, SublinkDexEntry } from '@/app/actions';
+import { signMessageWithTimestamp } from 'blaze-sdk';
+import { ADMIN_AUTH_MESSAGE } from '@/lib/admin-auth';
 import { TokenCacheData } from "@repo/tokens";
 import { generateSublink } from "@/lib/contract-generators/sublink";
 import { ONCHAIN_METADATA_URI_LIMIT, generateIdenticonSvgDataUri } from "@/lib/utils/image-utils";
@@ -271,7 +273,9 @@ export default function SublinkWizard() {
                             tokenB: tokenBResult.meta, // Full metadata for the subnet token
                         };
 
-                        const kvSaveResult = await saveSublinkDataToDexCache(deployedContractIdentifier, sublinkDexData);
+                        const kvSaveResult = await signMessageWithTimestamp(ADMIN_AUTH_MESSAGE)
+                            .then(auth => saveSublinkDataToDexCache(deployedContractIdentifier, sublinkDexData, auth))
+                            .catch((e: Error) => ({ success: false, error: e.message, message: undefined }));
                         if (kvSaveResult.success) {
                             sonnerToast.success("Dex Cache Update (Sublink)", { description: kvSaveResult.message });
                         } else {

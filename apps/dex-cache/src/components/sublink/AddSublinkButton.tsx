@@ -6,6 +6,7 @@ import { createNewSublinkAction } from '@/lib/sublinks/actions';
 import { FetchedSublinkDetails } from './AddSublinkDialog';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { signMessageWithTimestamp } from 'blaze-sdk';
 
 export default function AddSublinkButton() {
     const isDevelopment = process.env.NODE_ENV === 'development';
@@ -25,7 +26,7 @@ export default function AddSublinkButton() {
         startTransition(async () => {
             toastId = toast.loading("Saving new sublink...");
             try {
-                const result = await createNewSublinkAction(sublinkData);
+                const result = await createNewSublinkAction(sublinkData, await signMessageWithTimestamp('dex-cache-admin-access'));
                 if (result.success) {
                     toast.success(result.message || "Sublink saved successfully!", { id: toastId });
                     setIsDialogOpen(false);

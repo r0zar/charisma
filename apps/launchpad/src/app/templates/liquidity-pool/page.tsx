@@ -25,6 +25,8 @@ import { InitializePoolStep } from "@/components/liquidity-pool-wizard/initializ
 import { ReviewDeployStep } from "@/components/liquidity-pool-wizard/review-deploy-step";
 import { TokenCacheData, listPrices } from "@repo/tokens";
 import { fetchTokenMetadataPairDirectly, saveMetadataToDexCache, Vault } from '@/app/actions';
+import { signMessageWithTimestamp } from 'blaze-sdk';
+import { ADMIN_AUTH_MESSAGE } from '@/lib/admin-auth';
 
 // Metadata constants
 const METADATA_BASE_URL = process.env.NEXT_PUBLIC_METADATA_BASE_URL || 'https://metadata.charisma.rocks'
@@ -528,7 +530,9 @@ function LiquidityPoolWizard() {
                         decimals: token2Details.decimals || 0
                     }
                 };
-                const kvSaveResult = await saveMetadataToDexCache(deployedContractId, vaultToCache);
+                const kvSaveResult = await signMessageWithTimestamp(ADMIN_AUTH_MESSAGE)
+                    .then(auth => saveMetadataToDexCache(deployedContractId, vaultToCache, auth))
+                    .catch((e: Error) => ({ success: false, error: e.message, message: undefined }));
                 if (kvSaveResult.success) {
                     sonnerToast.info("Dex Cache Update", { description: kvSaveResult.message });
                 } else {

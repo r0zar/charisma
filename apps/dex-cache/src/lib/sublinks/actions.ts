@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { FetchedSublinkDetails } from '@/components/sublink/AddSublinkDialog'; // Assuming this type is exported and suitable
 import { VAULT_CACHE_KEY_PREFIX } from '../pool-service';
 import { kv } from '@vercel/kv';
+import type { SignedMessageWithTimestamp } from 'blaze-sdk';
+import { checkAdminSignature } from '../auth';
 
 // Placeholder for your actual data storage mechanism
 // In a real app, this would interact with a database, KV store, or an API.
@@ -23,7 +25,9 @@ async function saveSublinkToDatabase(sublinkData: FetchedSublinkDetails) {
     }
 }
 
-export async function createNewSublinkAction(sublinkData: FetchedSublinkDetails): Promise<{ success: boolean; message?: string; error?: string }> {
+export async function createNewSublinkAction(sublinkData: FetchedSublinkDetails, auth: SignedMessageWithTimestamp): Promise<{ success: boolean; message?: string; error?: string }> {
+    const admin = await checkAdminSignature(auth);
+    if (!admin.ok) return { success: false, error: admin.error };
     console.log("Server Action: createNewSublinkAction called with:", sublinkData);
 
     // Basic server-side validation (can be more extensive)

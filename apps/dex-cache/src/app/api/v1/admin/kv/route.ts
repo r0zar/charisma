@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
 import { kv } from '@vercel/kv';
-
-// Simple admin key for authentication - in production use a proper auth system
-const ADMIN_SECRET = process.env.ADMIN_SECRET;
+import { withAdminAuth } from '@/lib/auth';
 
 /**
  * Search for keys in the KV store
  */
-export async function GET(request: Request) {
+async function getHandler(request: Request) {
     const { searchParams } = new URL(request.url);
-    const authKey = searchParams.get('key');
     const pattern = searchParams.get('pattern') || '*';
     const valueKey = searchParams.get('valueKey');
 
@@ -56,15 +53,9 @@ export async function GET(request: Request) {
 /**
  * Delete a key from the KV store
  */
-export async function DELETE(request: Request) {
+async function deleteHandler(request: Request) {
     const { searchParams } = new URL(request.url);
-    const authKey = searchParams.get('key');
     const deleteKey = searchParams.get('deleteKey');
-
-    // Basic auth check
-    if (authKey !== ADMIN_SECRET) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
     if (!deleteKey) {
         return NextResponse.json({ error: 'deleteKey parameter is required' }, { status: 400 });
@@ -89,15 +80,7 @@ export async function DELETE(request: Request) {
 /**
  * Update a key in the KV store
  */
-export async function PUT(request: Request) {
-    const { searchParams } = new URL(request.url);
-    const authKey = searchParams.get('key');
-
-    // Basic auth check
-    if (authKey !== ADMIN_SECRET) {
-        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
-
+async function putHandler(request: Request) {
     try {
         const body = await request.json();
         const { updateKey, newValue } = body;
@@ -139,15 +122,7 @@ export async function PUT(request: Request) {
 /**
  * Create a new key in the KV store
  */
-export async function POST(request: Request) {
-    const { searchParams } = new URL(request.url);
-    const authKey = searchParams.get('key');
-
-    // Basic auth check
-    if (authKey !== ADMIN_SECRET) {
-        return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
-
+async function postHandler(request: Request) {
     try {
         const body = await request.json();
         const { newKey, newValue } = body;
@@ -194,4 +169,10 @@ export async function POST(request: Request) {
             message: error instanceof Error ? error.message : String(error)
         }, { status: 500 });
     }
-} 
+}
+
+// Only the admin wallet: x-signature, x-public-key, x-timestamp over {message: 'dex-cache-admin-access', timestamp}
+export const GET = withAdminAuth(getHandler);
+export const POST = withAdminAuth(postHandler);
+export const PUT = withAdminAuth(putHandler);
+export const DELETE = withAdminAuth(deleteHandler);
