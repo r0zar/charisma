@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { put } from '@vercel/blob';
 import { MetadataService } from '@/lib/metadata-service';
 import { generateCorsHeaders } from '@/lib/cors-helper';
+import { authorizeTokenWrite } from '@/lib/token-auth';
+import { CONTRACT_ID } from '@/lib/nft-auth';
+
+// No SVG: an SVG can carry script
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 
 type Context = {
     params: { contractId: string };
@@ -37,11 +42,16 @@ export async function POST(request: NextRequest, context: Context) {
         const headers = generateCorsHeaders(request, 'POST, OPTIONS');
 
         // Validate contract ID format
-        if (!contractId) {
+        if (!CONTRACT_ID.test(contractId)) {
             return NextResponse.json(
                 { error: 'Invalid contract ID format' },
                 { status: 400, headers }
             );
+        }
+
+        const auth = await authorizeTokenWrite(request, contractId);
+        if (!auth.ok) {
+            return NextResponse.json({ error: auth.error }, { status: 401, headers });
         }
 
         // Get form data
@@ -57,9 +67,9 @@ export async function POST(request: NextRequest, context: Context) {
         }
 
         // Validate file is an image
-        if (!(file instanceof File) || !file.type.startsWith('image/')) {
+        if (!(file instanceof File) || !IMAGE_TYPES.includes(file.type)) {
             return NextResponse.json(
-                { error: 'File must be an image' },
+                { error: 'File must be a PNG, JPEG, GIF or WebP image' },
                 { status: 400, headers }
             );
         }
