@@ -46,6 +46,8 @@ import { generateSublink } from '@/lib/contract-generators/sublink';
 import { getTokenMetadataCached, listTokens, TokenCacheData } from '@repo/tokens'
 import Image from 'next/image';
 import { createSubnetMetadataAction } from '@/lib/actions/metadataActions';
+import { signMessageWithTimestamp } from 'blaze-sdk';
+import { ADMIN_AUTH_MESSAGE } from '@/lib/admin-auth';
 import { generateOnChainMetadataUriWithinLimit } from '@/lib/utils/image-utils';
 import { BlazeV2Notice } from '@/components/blaze-v2-notice';
 
@@ -901,10 +903,12 @@ export default function SubnetWrapperWizard() {
                     title: 'Processing Metadata',
                     description: `Creating metadata for ${deployedSubnetContractId}...`
                 });
-                const metadataResult = await createSubnetMetadataAction({
-                    deployedSubnetContractId: deployedSubnetContractId,
-                    baseTokenContractId: state.tokenContract
-                });
+                const metadataResult = await signMessageWithTimestamp(ADMIN_AUTH_MESSAGE)
+                    .then(auth => createSubnetMetadataAction({
+                        deployedSubnetContractId: deployedSubnetContractId,
+                        baseTokenContractId: state.tokenContract
+                    }, auth))
+                    .catch((e: Error) => ({ success: false, error: e.message, message: undefined }));
                 if (metadataResult.success) {
                     toast({
                         title: 'Metadata Created',

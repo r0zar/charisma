@@ -9,10 +9,11 @@ import { Badge } from "@/components/ui/badge"
 import { Loader2, RefreshCw, Search, Trash, Database, Key, List, Save, PlusCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { signMessageWithTimestamp, buildTimestampedSignatureHeaders, type SignedMessageWithTimestamp } from 'blaze-sdk';
 
 export default function AdminKVPage() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [authKey, setAuthKey] = useState('');
+    // One admin wallet signature, sent with every request until it expires (5 minutes)
+    const [auth, setAuth] = useState<SignedMessageWithTimestamp | null>(null);
     const [pattern, setPattern] = useState('energy:*');
     const [valueKey, setValueKey] = useState('');
     const [keys, setKeys] = useState<string[]>([]);
@@ -28,23 +29,26 @@ export default function AdminKVPage() {
     const [isNewValueJsonValid, setIsNewValueJsonValid] = useState<boolean>(true);
     const [showCreateForm, setShowCreateForm] = useState<boolean>(false);
 
-    const authenticate = () => {
-        if (authKey.trim()) {
-            localStorage.setItem('admin_key', authKey);
-            setIsAuthenticated(true);
+    const authenticate = async () => {
+        try {
+            setAuth(await signMessageWithTimestamp('dex-cache-admin-access'));
+        } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
         }
     };
+
+    const adminFetch = (url: string, init: RequestInit = {}) =>
+        fetch(url, { ...init, headers: { ...(init.headers as Record<string, string>), ...buildTimestampedSignatureHeaders(auth!) } });
 
     const fetchKeys = async () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch(`/api/v1/admin/kv?key=${authKey}&pattern=${encodeURIComponent(pattern)}`);
+            const res = await adminFetch(`/api/v1/admin/kv?pattern=${encodeURIComponent(pattern)}`);
             if (!res.ok) {
                 if (res.status === 401) {
-                    setIsAuthenticated(false);
-                    localStorage.removeItem('admin_key');
-                    throw new Error('Unauthorized. Please re-authenticate.');
+                    setAuth(null);
+                    throw new Error('The admin signature expired or was refused. Sign in again.');
                 }
                 throw new Error(`API error: ${res.status}`);
             }
@@ -68,7 +72,7 @@ export default function AdminKVPage() {
         setLoading(true);
         setError(null);
         try {
-            const res = await fetch(`/api/v1/admin/kv?key=${authKey}&valueKey=${encodeURIComponent(key)}`);
+            const res = await adminFetch(`/api/v1/admin/kv?valueKey=${encodeURIComponent(key)}`);
             if (!res.ok) {
                 throw new Error(`API error: ${res.status}`);
             }
@@ -98,7 +102,7 @@ export default function AdminKVPage() {
 
         setLoading(true);
         try {
-            const res = await fetch(`/api/v1/admin/kv?key=${authKey}&deleteKey=${encodeURIComponent(key)}`, {
+            const res = await adminFetch(`/api/v1/admin/kv?deleteKey=${encodeURIComponent(key)}`, {
                 method: 'DELETE',
             });
 
@@ -163,7 +167,7 @@ export default function AdminKVPage() {
         setSuccessMessage(null);
 
         try {
-            const res = await fetch(`/api/v1/admin/kv?key=${authKey}`, {
+            const res = await adminFetch(`/api/v1/admin/kv`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -176,9 +180,8 @@ export default function AdminKVPage() {
 
             if (!res.ok) {
                 if (res.status === 401) {
-                    setIsAuthenticated(false);
-                    localStorage.removeItem('admin_key');
-                    throw new Error('Unauthorized. Please re-authenticate.');
+                    setAuth(null);
+                    throw new Error('The admin signature expired or was refused. Sign in again.');
                 }
                 // Try to parse error message from response body
                 const errorData = await res.json().catch(() => ({ error: `API error: ${res.status} - ${res.statusText}` }));
@@ -235,7 +238,7 @@ export default function AdminKVPage() {
         setSuccessMessage(null);
 
         try {
-            const res = await fetch(`/api/v1/admin/kv?key=${authKey}`, {
+            const res = await adminFetch(`/api/v1/admin/kv`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -250,9 +253,8 @@ export default function AdminKVPage() {
 
             if (!res.ok) {
                 if (res.status === 401) {
-                    setIsAuthenticated(false);
-                    localStorage.removeItem('admin_key');
-                    throw new Error('Unauthorized. Please re-authenticate.');
+                    setAuth(null);
+                    throw new Error('The admin signature expired or was refused. Sign in again.');
                 }
                 throw new Error(data.error || `API error: ${res.status} - ${res.statusText}`);
             }
@@ -279,41 +281,24 @@ export default function AdminKVPage() {
         }
     };
 
-    // Check if we have a saved auth key on load
-    useEffect(() => {
-        const savedKey = localStorage.getItem('admin_key');
-        if (savedKey) {
-            setAuthKey(savedKey);
-            // setIsAuthenticated(true);
-        }
-    }, []);
-
     // Load keys after authentication
     useEffect(() => {
-        if (isAuthenticated) {
+        if (auth) {
             fetchKeys();
         }
-    }, [isAuthenticated]);
+    }, [auth]);
 
-    if (!isAuthenticated) {
+    if (!auth) {
         return (
             <div className="flex min-h-screen items-center justify-center">
                 <Card className="w-[400px]">
                     <CardHeader>
                         <CardTitle className="text-xl">KV Admin Access</CardTitle>
-                        <CardDescription>Enter your admin key to continue</CardDescription>
+                        <CardDescription>Sign with the admin wallet to continue (good for 5 minutes)</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="flex gap-2">
-                            <Input
-                                type="password"
-                                placeholder="Admin Key"
-                                value={authKey}
-                                onChange={(e) => setAuthKey(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && authenticate()}
-                            />
-                            <Button onClick={authenticate}>Login</Button>
-                        </div>
+                        {error && <p className="text-sm text-destructive mb-2">{error}</p>}
+                        <Button onClick={authenticate} className="w-full">Sign in with the admin wallet</Button>
                     </CardContent>
                 </Card>
             </div>
