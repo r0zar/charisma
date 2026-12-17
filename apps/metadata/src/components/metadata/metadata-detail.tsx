@@ -347,8 +347,10 @@ export function MetadataDetail({ contractId: initialContractId }: MetadataDetail
             const formData = new FormData();
             formData.append('image', file);
 
+            const signed = await signMessageWithTimestamp(contractId);
             const response = await fetch(`/api/v1/metadata/upload/${contractId}`, {
                 method: 'POST',
+                headers: buildTimestampedSignatureHeaders(signed),
                 body: formData,
             });
 

@@ -4,6 +4,7 @@ import { MetadataService } from '@/lib/metadata-service';
 // Assuming verifySignedMessage is exported from your @charisma/stacks package
 import { verifySignedRequestWithTimestamp } from 'blaze-sdk';
 import { generateCorsHeaders } from '@/lib/cors-helper';
+import { authorizeTokenWrite } from '@/lib/token-auth';
 
 /* ───────────────────────────── helpers ───────────────────────────── */
 const isValidContractId = (contractId: string) =>
@@ -88,42 +89,10 @@ export async function POST(
             );
         }
 
-        const apiKey = request.headers.get('x-api-key');
-        const envApiKey = process.env.METADATA_API_KEY;
-        let isAuthorizedByApiKey = false;
-
-        if (apiKey && envApiKey && apiKey === envApiKey) {
-            isAuthorizedByApiKey = true;
+        const auth = await authorizeTokenWrite(request, contractId);
+        if (!auth.ok) {
+            return NextResponse.json({ error: auth.error }, { status: 401, headers });
         }
-
-        if (!isAuthorizedByApiKey) {
-            const signature = request.headers.get('x-signature');
-            const publicKey = request.headers.get('x-public-key');
-
-            if (!signature || !publicKey) {
-                return NextResponse.json(
-                    { error: 'Missing authentication headers' },
-                    { status: 401, headers }
-                );
-            }
-
-            // The deployer signs {message: contractId, timestamp} (x-timestamp header); valid for 5 minutes
-            const authResult = await verifySignedRequestWithTimestamp(
-                request,
-                {
-                    message: contractId,
-                    expectedAddress: getContractAddress(contractId),
-                }
-            );
-
-            if (!authResult.ok) {
-                return NextResponse.json(
-                    { error: authResult.error },
-                    { status: 401, headers }
-                );
-            }
-        }
-        // If either API key is valid or signature auth is valid, proceed.
 
         const body = await request.json();
         const result = await MetadataService.set(contractId, body);
