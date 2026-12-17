@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getVaultData } from '@/lib/pool-service'; // Assuming vaultService is in lib
+import { getVaultData, getAllVaultData } from '@/lib/pool-service'; // Assuming vaultService is in lib
 import VaultDetailClient from '@/components/pool/vault-detail-client'; // Client component placeholder
 import { listPrices, KraxelPriceData } from '@repo/tokens'; // Hypothetical import
 import { fetchContractInfo } from '@/app/actions';
@@ -66,11 +66,13 @@ export default async function VaultPage({ params }: VaultPageProps) {
 
     try {
         // Fetch the vault data and prices
-        const [vaultData, prices, contractInfo] = await Promise.all([
+        const [vaultData, prices, contractInfo, pools] = await Promise.all([
             getVaultData(vaultId),
             listPrices(),
             fetchContractInfo(vaultId),
+            getAllVaultData({ type: 'POOL' }),
         ]);
+        const newVersion = pools.find(pool => pool.additionalData?.migratedFrom === vaultId);
 
         if (!vaultData) {
             console.error(`Vault data not found for ${vaultId}`);
@@ -102,6 +104,7 @@ export default async function VaultPage({ params }: VaultPageProps) {
                 prices={prices}
                 analytics={analytics}
                 contractInfo={contractInfo}
+                newVersion={newVersion as any}
             />
         );
     } catch (error) {
